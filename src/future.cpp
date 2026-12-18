@@ -102,7 +102,7 @@ namespace ext
 	
 	std::uintptr_t shared_state_basic::lock_ptr(std::atomic_uintptr_t & ptr) noexcept
 	{
-		// Try to lock pointer by settings lock bit, if failed try for MNHWPAUSE_SPINS more times,
+		// Try to lock pointer by settings lock bit, if failed try for NHWPAUSE_SPINS more times,
 		// if still can't - try to set wait_bit and park thread. If failed to set wait_bit repeat until can. 
 		// Failure to set wait_bit means somebody changed unlocked this pointer or changed to completely new value.
 		
@@ -112,7 +112,7 @@ namespace ext
 
 		fstate &= ptr_mask;
 		
-		const unsigned hw_spins = MNHWPAUSE_SPINS;
+		const unsigned hw_spins = NHWPAUSE_SPINS;
 		unsigned cur_hw_spin = 0;
 
 		// std::memory_order_acquire - fstate is pointer to some continuation_type,
@@ -165,14 +165,14 @@ namespace ext
 
 	std::uintptr_t shared_state_basic::signal_future(std::atomic_uintptr_t & fsnext) noexcept
 	{
-		// Try to set new value to pointer, if failed try for MNHWPAUSE_SPINS more times,
+		// Try to set new value to pointer, if failed try for NHWPAUSE_SPINS more times,
 		// if still can't - try to set wait_bit and park thread. If failed to set wait_bit repeat until can. 
 		// Failure to set wait_bit means somebody changed unlocked this pointer or changed to completely new value.
 		
 		auto fstate = fsnext.load(std::memory_order_relaxed);
 		fstate &= ptr_mask;
 
-		const unsigned hw_spins = MNHWPAUSE_SPINS;
+		const unsigned hw_spins = NHWPAUSE_SPINS;
 		unsigned cur_hw_spin = 0;
 		
 		// compare_exchange only not locked value.
